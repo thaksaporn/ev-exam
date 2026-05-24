@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENG29 3233 Electric Vehicle – ข้อสอบปลายภาค</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --correct-bg: #052e16;
+    --wrong-bg: #2d1515;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,212,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 90%, rgba(255,107,53,0.06) 0%, transparent 60%);
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .header-title {
+    font-size: 16px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .score-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: var(--card);
+    border-radius: 4px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* Section header */
+  .section-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    margin-top: 36px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .q-card:hover { border-color: #3a5070; }
+
+  .q-header {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 6px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    font-size: 15px;
+    line-height: 1.7;
+    font-weight: 600;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+
+  .choice-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    transition: all 0.15s;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .choice-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--green);
+    color: #86efac;
+  }
+  .choice-btn.correct .choice-label { color: var(--green); }
+
+  .choice-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--red);
+    color: #fca5a5;
+  }
+  .choice-btn.wrong .choice-label { color: var(--red); }
+
+  .q-explain {
+    margin-top: 12px;
+    background: rgba(0,212,255,0.06);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #93c5fd;
+    line-height: 1.6;
+    display: none;
+  }
+  .q-explain.show { display: block; }
+
+  /* Result panel */
+  #result-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 36px 32px;
+    text-align: center;
+    margin-top: 32px;
+  }
+  #result-panel.show { display: block; }
+  .result-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 64px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .result-grade {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 8px 0 4px;
+  }
+  .result-sub { color: var(--muted); font-size: 14px; }
+
+  .reset-btn {
+    margin-top: 24px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .reset-btn:hover { opacity: 0.85; }
+
+  /* Summary */
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-family: 'Space Mono', monospace;
+    text-align: center;
+  }
+  .stat-n { font-size: 28px; }
+  .stat-green { color: var(--green); }
+  .stat-red { color: var(--red); }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; }
+
+  /* Sticky footer bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .submit-btn {
+    background: linear-gradient(135deg, #00d4ff, #0099cc);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 32px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .submit-btn:hover { opacity: 0.88; }
+
+  @media(max-width:600px) {
+    .q-text { font-size: 14px; }
+    .choice-btn { font-size: 13px; }
+    .result-score { font-size: 48px; }
+    header { flex-wrap: wrap; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">ENG29 3233</div>
+    <div class="header-title">⚡ Electric Vehicle – ข้อสอบปลายภาค</div>
+  </div>
+  <div class="score-badge" id="live-score">0 / 0</div>
+</header>
+
+<div class="container">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+  </div>
+
+  <div id="quiz-area"></div>
+  <div id="result-panel"></div>
+</div>
+
+<div class="bottom-bar">
+  <button class="submit-btn" onclick="submitAll()">ส่งคำตอบทั้งหมด ✔</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ===== ส่วนที่ 1: นิยาม EV & ประเภทยานยนต์ไฟฟ้า =====
+  {
+    section: "ส่วนที่ 1: นิยามและประเภทยานยนต์ไฟฟ้า",
+    q: "Electric Vehicle (EV) คืออะไร?",
+    choices: ["ยานยนต์ที่ใช้เครื่องยนต์สันดาปภายในเป็นหลัก","ยานยนต์ที่ใช้มอเตอร์ไฟฟ้าในการขับเคลื่อนและใช้แหล่งจ่ายไฟรูปแบบใดรูปแบบหนึ่ง","ยานยนต์ที่ใช้พลังงานน้ำมันและไฟฟ้าร่วมกันเท่านั้น","ยานยนต์ที่วิ่งได้บนรางเท่านั้น"],
+    ans: 1,
+    explain: "EV ใช้มอเตอร์ไฟฟ้าในการขับเคลื่อน และอาจใช้พลังงานจากแบตเตอรี่ เซลล์เชื้อเพลิง หรือเชื่อมต่อกับสายไฟภายนอก"
+  },
+  {
+    q: "ข้อใดไม่ใช่ประเภทของ Electric Vehicle ที่กล่าวถึงในเอกสาร?",
+    choices: ["Ground EVs","Railborne EVs","Underground EVs","Seaborne EVs"],
+    ans: 2,
+    explain: "ประเภท EV ได้แก่ Ground, Railborne, Airborne, Seaborne และ Space over vehicle ไม่มี Underground EVs"
+  },
+  {
+    q: "วิชา ENG29 3233 กล่าวถึง EV ประเภทใดเป็นหลัก?",
+    choices: ["Hybrid EV","Plug-in Hybrid EV","Pure Electric Vehicle","Fuel Cell EV"],
+    ans: 2,
+    explain: "เอกสารระบุชัดเจนว่าจะกล่าวถึง Pure Electric Vehicle เท่านั้น"
+  },
+  {
+    q: "แหล่งจ่ายพลังงานใดไม่ถูกกล่าวถึงในยานยนต์ไฟฟ้า?",
+    choices: ["Battery","Fuel Cell","Overhead catenary","Compressed Natural Gas"],
+    ans: 3,
+    explain: "แหล่งจ่ายพลังงานของ EV ได้แก่ Battery, Fuel Cell, On-board generator, overhead catenary/trolley, ไม่มี CNG"
+  },
+  {
+    q: "Electric Locomotive จัดอยู่ใน EV ประเภทใด?",
+    choices: ["Ground EVs","Railborne EVs","Airborne EVs","Seaborne EVs"],
+    ans: 1,
+    explain: "Electric Locomotive (รถไฟฟ้า) จัดอยู่ในประเภท Railborne EVs"
+  },
+  // ===== ส่วนที่ 2: มอเตอร์ขับเคลื่อน =====
+  {
+    section: "ส่วนที่ 2: มอเตอร์ขับเคลื่อน (Traction Motor)",
+    q: "Traction Motor คืออะไร?",
+    choices: ["มอเตอร์ที่ใช้ผลิตไฟฟ้าเพื่อชาร์จแบตเตอรี่","มอเตอร์ไฟฟ้าที่ใช้ขับเคลื่อนยานพาหนะ","มอเตอร์ที่ใช้ควบคุมอุณหภูมิแบตเตอรี่","มอเตอร์ที่ใช้ในระบบปรับอากาศเท่านั้น"],
+    ans: 1,
+    explain: "Traction Motor คือมอเตอร์ไฟฟ้าที่ใช้ขับเคลื่อนยานพาหนะ เช่น Electric Locomotive หรือ Electric Vehicle"
+  },
+  {
+    q: "One-hour Rating ของ Traction Motor คืออะไร?",
+    choices: ["กำลังงานต่ำสุดที่มอเตอร์ทำงานได้ตลอด 1 ชั่วโมง","กำลังงานสูงสุดที่มอเตอร์ทำงานได้ต่อเนื่องตลอด 1 ชั่วโมงโดยไม่ร้อนเกิน","กำลังงานเฉลี่ยในการทำงาน 1 ชั่วโมง","ระยะเวลาที่มอเตอร์ต้องพักก่อนเดินเครื่องใหม่"],
+    ans: 1,
+    explain: "One-hour rating คือกำลังงานสูงสุดที่มอเตอร์ทำงานต่อเนื่องได้ 1 ชั่วโมงโดยไม่ร้อนเกิน ซึ่งสูงกว่า continuous rating ประมาณ 10%"
+  },
+  {
+    q: "DC Motor เหมาะสมที่สุดสำหรับยานยนต์ประเภทใด?",
+    choices: ["รถบรรทุกขนาดใหญ่ > 50 kW","รถยนต์นั่งส่วนบุคคล 20-50 kW","รถกอล์ฟ รถจักรยานไฟฟ้า ≤ 10-20 kW","รถโดยสารขนาดใหญ่"],
+    ans: 2,
+    explain: "DC Motor นิยมใช้ในรถขนาดเล็ก เช่น รถกอล์ฟ จักรยานไฟฟ้า ประมาณ ≤ 10-20 kW"
+  },
+  {
+    q: "PMSM (Permanent Magnet Synchronous Motor) นิยมใช้ในรถประเภทใด?",
+    choices: ["รถกอล์ฟ","รถยนต์นั่งส่วนบุคคล 20-50 kW เช่น Nissan Leaf","รถบรรทุก > 50 kW","รถไฟฟ้า"],
+    ans: 1,
+    explain: "PMSM นิยมใช้ในรถยนต์นั่งส่วนบุคคล ขนาด 20-50 kW เช่น Nissan Leaf"
+  },
+  {
+    q: "AC Induction Motor เหมาะกับยานยนต์ขนาดใด?",
+    choices: ["< 10 kW","20-50 kW","> 50 kW","ทุกขนาดเท่ากัน"],
+    ans: 2,
+    explain: "AC Induction Motor ใช้กับรถขนาดใหญ่ เช่น รถบรรทุก รถโดยสาร พิกัดเกิน 50 kW"
+  },
+  {
+    q: "ข้อดีของ PMSM คืออะไร?",
+    choices: ["ราคาถูกที่สุด","บำรุงรักษาต่ำสุด","Torque per mass สูงสุด","ควบคุมง่ายที่สุด"],
+    ans: 2,
+    explain: "PMSM ให้ torque per mass สูงสุด แต่มีข้อจำกัดด้านขนาดเนื่องจากแม่เหล็กถาวร"
+  },
+  {
+    q: "โครงสร้างของมอเตอร์ไฟฟ้าประกอบด้วยส่วนใดบ้าง?",
+    choices: ["Stator, Rotor, Air gap, Windings","Anode, Cathode, Electrolyte, Separator","Stator, Battery, Controller, Inverter","Rotor, Armature, Commutator, Brushes เท่านั้น"],
+    ans: 0,
+    explain: "โครงสร้างมอเตอร์ไฟฟ้าประกอบด้วย Stator, Rotor, Air gap และ Windings"
+  },
+  {
+    q: "ข้อเสียหลักของ DC Motor คืออะไร?",
+    choices: ["ควบคุมความเร็วยาก","ราคาแพงและค่าบำรุงรักษาสูง","Torque per mass ต่ำ","ไม่สามารถ regenerative brake ได้"],
+    ans: 1,
+    explain: "DC Motor แม้ควบคุมง่าย แต่มีราคาแพงและค่าบำรุงรักษาสูงเนื่องจาก Brush และ Commutator"
+  },
+  {
+    q: "DC Series Motor มีสมการ Torque เป็นอย่างไร?",
+    choices: ["Tm = KT × Ia","Tm = KT × Ia²","Tm = KT × ω","Tm = KT × Eb"],
+    ans: 1,
+    explain: "DC Series Motor: Tm = KT × Ia² ซึ่งทำให้ torque สูงมากที่ความเร็วต่ำ"
+  },
+  {
+    q: "Back EMF (Eb) ของ DC Motor คำนวณจากสูตรใด?",
+    choices: ["Eb = Va + Ia(Ra+Rs)","Eb = Va - Ia(Ra+Rs)","Eb = KE × ω × Ia","Eb = KE × ω / Ia"],
+    ans: 1,
+    explain: "Eb = Va - Ia(Ra+Rs) โดย Va = แรงดันป้อน, Ia = กระแส armature, Ra+Rs = ความต้านทานรวม"
+  },
+  // ===== ส่วนที่ 3: Vehicle Dynamics / พลวัต =====
+  {
+    section: "ส่วนที่ 3: พลวัตการเคลื่อนที่ของยานยนต์",
+    q: "สมการการเคลื่อนที่หลักของยานยนต์คือ?",
+    choices: ["FT = Fad + Frg + Frr","F = FT - Fad - Frg - Frr = M(dv/dt)","FT = Ma - FR","F = Fad × Frg × Frr"],
+    ans: 1,
+    explain: "F = FT - Fad - Frg - Frr = Ma = M(dv/dt) โดย FT คือแรงลาก, Fad = แรงต้านอากาศ, Frg = แรงเนื่องจากความลาดเอียง, Frr = แรงต้านการกลิ้ง"
+  },
+  {
+    q: "Rolling Resistance Force (Frr) คำนวณจากสูตรใด?",
+    choices: ["Frr = frr × M × g × sin α","Frr = frr × M × g × cos α","Frr = ½ρCDAFv²","Frr = Mg × tan α"],
+    ans: 1,
+    explain: "Frr = frr × Mg × cos α โดย frr คือสัมประสิทธิ์แรงต้านการกลิ้ง"
+  },
+  {
+    q: "สำหรับรถยนต์บนถนนคอนกรีต สูตรประมาณสัมประสิทธิ์ Rolling Resistance คือ?",
+    choices: ["frr = 0.013","frr = 0.01(1 + V/100)","frr = 0.01(1 + V/200)","frr = 0.02(1 + V/100)"],
+    ans: 1,
+    explain: "frr = 0.01(1 + V/100) ใช้ได้ถึงความเร็ว 128 km/h"
+  },
+  {
+    q: "Aerodynamic Drag Force (Fad) คำนวณจากสูตรใด?",
+    choices: ["Fad = CD × AF × v","Fad = ½ρCDAFv²","Fad = ρCDAFv","Fad = 2ρCDAFv²"],
+    ans: 1,
+    explain: "Fad = ½ρCDAFv² โดย ρ = ความหนาแน่นอากาศ (1.293 kg/m³), CD = drag coefficient, AF = frontal area"
+  },
+  {
+    q: "Grading Resistance (Frg) คำนวณจากสูตรใด?",
+    choices: ["Frg = Mg × cos α","Frg = Mg × sin α ≈ Mg × (H/L)","Frg = frr × Mg","Frg = ½ρCDAFv²"],
+    ans: 1,
+    explain: "Frg = Mg sin α ≈ Mg tan α = Mg × H/L โดย H/L คืออัตราส่วนความลาดชัน"
+  },
+  {
+    q: "ค่า CD (Aerodynamic drag coefficient) ของรถ Van car โดยทั่วไปคือ?",
+    choices: ["0.2","0.3","0.5","0.8"],
+    ans: 2,
+    explain: "ค่า CD ของรถ Van/Bus อยู่ที่ประมาณ 0.5 ขณะที่รถเก๋งจะอยู่ประมาณ 0.2-0.3"
+  },
+  {
+    q: "ถ้ารถมวล 2000 kg ต้องการเร่งจาก 0 ถึง 80 km/h ใน 10 วินาที แรงเร่งคือเท่าไร?",
+    choices: ["1000 N","2222 N","4444.44 N","8888 N"],
+    ans: 2,
+    explain: "a = (80/3.6)/10 = 2.22 m/s² → Fa = Ma = 2000 × 2.22 = 4444.44 N"
+  },
+  {
+    q: "Design Rule of Thumb สำหรับความจุแบตเตอรี่รถเก๋งคือ?",
+    choices: ["0.1 kWh/km","0.2 kWh/km","1.0 kWh/km","2.0 kWh/km"],
+    ans: 1,
+    explain: "รถเก๋ง/รถขนาดเล็ก = 0.2 kWh/km, รถบัส/รถบรรทุก = 1.0-2.0 kWh/km"
+  },
+  {
+    q: "แรงดันแบตเตอรี่ที่แนะนำสำหรับรถยนต์นั่งส่วนบุคคลคือ?",
+    choices: ["48-72 V","100-200 V","300-400 V","600-700 V"],
+    ans: 2,
+    explain: "Rule 3: 300-400 V (350 V) สำหรับรถนั่งส่วนบุคคล, 600-700 V สำหรับรถบัส/รถบรรทุก"
+  },
+  {
+    q: "Peak Power ของ Traction Motor ต่างจาก Continuous Power อย่างไร?",
+    choices: ["Peak power ต่ำกว่า continuous power เสมอ","Peak power คือกำลังงานที่ส่งได้ชั่วขณะ ส่วน continuous คือส่งได้ตลอดเวลา","ทั้งสองเท่ากันในทุกกรณี","Continuous power ไม่มีความหมายในทางปฏิบัติ"],
+    ans: 1,
+    explain: "Peak power ส่งได้ชั่วขณะ (วินาที) ส่วน Continuous (rated) power ส่งได้ตลอดเวลาโดยไม่ร้อนเกิน"
+  },
+  {
+    q: "สูตรคำนวณกำลังงาน equivalent (Peq) สำหรับโหลดที่เปลี่ยนแปลงคือ?",
+    choices: ["Peq = (P1+P2+...+Pn)/n","Peq = √[(t1P1²+t2P2²+...)/(t1+t2+...+tn)]","Peq = max(P1,P2,...,Pn)","Peq = P1×t1 + P2×t2 + ..."],
+    ans: 1,
+    explain: "Peq = √[(t1P1² + t2P2² + ...+tnPn²)/(t1+t2+...+tn)] คือ RMS power"
+  },
+  // ===== ส่วนที่ 4: DC Drive & Converter =====
+  {
+    section: "ส่วนที่ 4: DC Drive & Power Converter",
+    q: "Buck (Step-down) Converter มีสูตรแรงดันเอาต์พุตคือ?",
+    choices: ["V2 = V1/D","V2 = D × V1","V2 = (1-D)/D × V1","V2 = V1/(1-D)"],
+    ans: 1,
+    explain: "Buck Converter: V2 = D × V1 โดย D คือ duty cycle (0 < D < 1)"
+  },
+  {
+    q: "Boost (Step-up) Converter มีสูตรแรงดันเอาต์พุตคือ?",
+    choices: ["V2 = D × V1","V2 = V1/(1-D)","V2 = (1-D)/D × V1","V2 = D/(1-D) × V1"],
+    ans: 1,
+    explain: "Boost Converter: V2 = V1/(1-D) → D = 1 - V1/V2 หรืออีกรูปแบบ D = V1/(V1+V2)"
+  },
+  {
+    q: "Duty cycle (D) ของ Buck Converter ที่แปลง 500 V เป็น 475 V คือ?",
+    choices: ["0.85","0.90","0.95","0.99"],
+    ans: 2,
+    explain: "D = V2/V1 = 475/500 = 0.95"
+  },
+  {
+    q: "อุปกรณ์สวิตชิ่งใดเหมาะสำหรับยานยนต์ขนาดใหญ่ เช่น รถบัส รถไฟ?",
+    choices: ["MOSFET","IGBT","Thyristor (SCR)","BJT"],
+    ans: 2,
+    explain: "SCR/Thyristor ใช้กับงานหนัก (รถบัส รถไฟ) ทน 3000 A, 5000 V; IGBT ใช้กับรถยนต์; MOSFET ใช้กับรถขนาดเล็ก"
+  },
+  {
+    q: "MOSFET มีพิกัดกระแสสูงสุดเท่าไรในตารางที่กล่าวถึง?",
+    choices: ["50 A","200 A","500 A","750 A"],
+    ans: 1,
+    explain: "MOSFET: 200 A, 2000 V, 100 kHz; IGBT: 500 A, 2000 V, 100 kHz"
+  },
+  {
+    q: "Rheostatic Control ในมอเตอร์ DC มีข้อเสียหลักคืออะไร?",
+    choices: ["ตอบสนองช้า","เกิดการสูญเสียพลังงาน I²R มาก","ควบคุมได้เฉพาะความเร็วต่ำ","ราคาแพง"],
+    ans: 1,
+    explain: "Rheostatic Control ทำให้เกิดการสูญเสียพลังงานในรูปความร้อนจากตัวต้านทาน I²R อย่างมาก"
+  },
+  {
+    q: "Dynamic Braking ในมอเตอร์ DC ทำงานอย่างไร?",
+    choices: ["ตัดกระแสจากแบตเตอรี่ทันที","โอนพลังงานที่เก็บในขดลวดไปเป็นความร้อนที่ braking resistor","ป้อนพลังงานกลับสู่แบตเตอรี่ทุกครั้ง","ลด back EMF ให้เป็นศูนย์"],
+    ans: 1,
+    explain: "Dynamic braking ใช้ Back EMF เป็นแหล่งจ่ายผ่าน RB ทำให้พลังงานสูญเสียเป็นความร้อน"
+  },
+  {
+    q: "กระแสเบรก IB ใน DC Motor คำนวณจากสูตรใด?",
+    choices: ["IB = Va/(Ra+Rs+RB)","IB = Eb/(Ra+Rs+RB)","IB = Eb/RB","IB = (Va-Eb)/(Ra+Rs)"],
+    ans: 1,
+    explain: "IB = Eb/(Ra+Rs+RB) โดย Eb คือ Back EMF ณ ขณะที่เบรก"
+  },
+  {
+    q: "Tapped Field Control ใช้ควบคุม DC Motor ในช่วงความเร็วใด?",
+    choices: ["ต่ำกว่า rated speed","สูงกว่า rated speed เท่านั้น","ทุกช่วงความเร็ว","เฉพาะ rated speed"],
+    ans: 1,
+    explain: "Tapped Field Control (ลด flux) ใช้สำหรับเพิ่มความเร็วเกิน rated speed เท่านั้น แต่ torque จะลด"
+  },
+  // ===== ส่วนที่ 5: AC Drive =====
+  {
+    section: "ส่วนที่ 5: AC Motor Drive",
+    q: "Field Orientation Control (FOC) พัฒนามาเพื่อแก้ปัญหาใด?",
+    choices: ["ความซับซ้อนในการติดตั้ง","การตอบสนองที่ช้าและประสิทธิภาพต่ำของการควบคุม V/Hz คงที่","ราคาอินเวอร์เตอร์สูง","อายุการใช้งานของ IGBT"],
+    ans: 1,
+    explain: "FOC/Vector Control แก้ปัญหาการตอบสนองช้าและประสิทธิภาพต่ำในช่วงกำลังต่ำของ V/Hz control"
+  },
+  {
+    q: "Direct Torque Control (DTC) ต่างจาก FOC อย่างไร?",
+    choices: ["DTC ใช้ inverter เช่นกัน แต่ควบคุม flux และ torque โดยตรงแบบ hysteresis แทน space-vector modulation","DTC ไม่ต้องการ feedback จาก sensor","DTC ใช้กับ DC motor เท่านั้น","DTC มีความซับซ้อนน้อยกว่า FOC มาก"],
+    ans: 0,
+    explain: "DTC ควบคุม stator flux และ electromagnetic torque แบบ decoupled ด้วย hysteresis comparator แทน space-vector modulation"
+  },
+  {
+    q: "ระบบ Closed-loop control ต่างจาก Open-loop อย่างไร?",
+    choices: ["Closed-loop ใช้ feedback signal เพื่อปรับ output ให้ตรงกับ set-point","Open-loop แม่นยำกว่า closed-loop เสมอ","Closed-loop ไม่มี error signal","ทั้งสองระบบทำงานเหมือนกัน"],
+    ans: 0,
+    explain: "Closed-loop ใช้ feedback เพื่อคำนวณ error และปรับ output ให้ตรงกับ set-point โดยอัตโนมัติ"
+  },
+  {
+    q: "PWM (Pulse Width Modulation) ในระบบ inverter ทำหน้าที่อะไร?",
+    choices: ["เพิ่มแรงดันจาก DC เป็น AC","ควบคุมรูปคลื่น AC output ของ inverter","แปลง AC เป็น DC","ลดกระแสเบรก"],
+    ans: 1,
+    explain: "PWM ควบคุม switching ของ inverter เพื่อสร้างรูปคลื่น AC ที่ต้องการ โดยเปลี่ยน duty cycle"
+  },
+  {
+    q: "Space-Vector Modulation ใช้หลักการใด?",
+    choices: ["แสดงแรงดัน AC เป็น rotating vector ใน d-q frame","ใช้ตัวต้านทานแปลงความถี่","ควบคุม DC bus voltage","ลด harmonic distortion ด้วย filter"],
+    ans: 0,
+    explain: "SVM แทนแรงดัน 3-phase เป็น rotating space vector ใน reference frame เพื่อสร้าง sinusoidal output"
+  },
+  // ===== ส่วนที่ 6: Battery =====
+  {
+    section: "ส่วนที่ 6: แบตเตอรี่และระบบกักเก็บพลังงาน",
+    q: "Lithium-ion Battery มีค่า Nominal Cell Voltage ประมาณเท่าไร?",
+    choices: ["1.2 V","2.4 V","3.6 – 3.9 V","5.0 V"],
+    ans: 2,
+    explain: "Li-ion มี nominal voltage ประมาณ 3.6-3.9 V, LiFePO4 อยู่ที่ 3.2 V, LTO อยู่ที่ 2.3 V"
+  },
+  {
+    q: "ค่า Energy Density ของ Lithium-ion Battery อยู่ที่ประมาณเท่าไร?",
+    choices: ["50-100 Wh/L","100-200 Wh/L","250-693 Wh/L","700-900 Wh/L"],
+    ans: 2,
+    explain: "Energy density ของ Li-ion: 250-693 Wh/L (0.90-2.49 MJ/L)"
+  },
+  {
+    q: "การต่อแบตเตอรี่แบบอนุกรม (Series) ส่งผลอย่างไร?",
+    choices: ["ความจุรวม (Ah) เพิ่มขึ้น แรงดันคงที่","แรงดันรวมเพิ่มขึ้น ความจุ (Ah) คงที่","ทั้งแรงดันและความจุเพิ่มขึ้น","ทั้งแรงดันและความจุลดลง"],
+    ans: 1,
+    explain: "Series connection: แรงดัน = n × Vcell, ความจุ = Ccell; Parallel: แรงดัน = Vcell, ความจุ = n × Ccell"
+  },
+  {
+    q: "C-Rate ของแบตเตอรี่หมายความว่าอย่างไร?",
+    choices: ["อุณหภูมิสูงสุดที่แบตเตอรี่ทนได้","อัตราการชาร์จ/ดิสชาร์จเทียบกับความจุ 1C = 1 ชั่วโมง","จำนวนรอบการชาร์จสูงสุด","ประสิทธิภาพการถ่ายโอนพลังงาน"],
+    ans: 1,
+    explain: "1C = ชาร์จ/ดิสชาร์จหมดใน 1 h, 2C = 0.5 h, 0.1C = 10 h"
+  },
+  {
+    q: "BMS (Battery Management System) ทำหน้าที่อะไร?",
+    choices: ["ชาร์จแบตเตอรี่เท่านั้น","ป้องกัน monitor ควบคุม authenticate และ balance แบตเตอรี่","ควบคุมการทำงานของมอเตอร์","แปลง DC เป็น AC"],
+    ans: 1,
+    explain: "BMS จัดการแบตเตอรี่ครบวงจร ทั้งป้องกัน/ตรวจสอบ state/คำนวณข้อมูล/ควบคุมสภาพแวดล้อม/ทำ Cell Balancing"
+  },
+  {
+    q: "Cell Balancing ใน Battery Pack มีความสำคัญเพราะอะไร?",
+    choices: ["เพิ่มแรงดันของ pack","ทำให้เซลล์แต่ละตัวมีแรงดันเท่ากัน ป้องกันเซลล์เสื่อมเร็ว","เพิ่มอุณหภูมิในการทำงาน","ลดความต้านทานภายใน"],
+    ans: 1,
+    explain: "Cell balancing ป้องกันไม่ให้เซลล์บางตัว overcharge หรือ over-discharge ซึ่งทำให้เสื่อมเร็ว"
+  },
+  {
+    q: "ออกแบบ Battery Pack แรงดัน 355 V โดยใช้เซลล์ 3.68 V จำนวนเซลล์ต่ออนุกรม (จำนวนเซลล์ต่อ string) ประมาณเท่าไร?",
+    choices: ["50 เซลล์","72 เซลล์","96-97 เซลล์","120 เซลล์"],
+    ans: 2,
+    explain: "355 V / 3.68 V = 96.46 ≈ 97 เซลล์ต่อ string (หรือใช้ 10 module × 10S = 100 เซลล์ตามตัวอย่าง)"
+  },
+  {
+    q: "LiFePO4 (LFP) มีข้อดีอะไรเมื่อเทียบกับ Li-ion ทั่วไป?",
+    choices: ["Energy density สูงกว่า","ปลอดภัยกว่า อายุการใช้งานยาวนานกว่า","Charge/discharge rate เร็วกว่า","Nominal voltage สูงกว่า"],
+    ans: 1,
+    explain: "LFP มีความปลอดภัยสูง อายุการใช้งานยาวนาน แต่ energy density ต่ำกว่า NMC"
+  },
+  {
+    q: "NMC (LiNiMnCoO2) นิยมใช้ในงานใด?",
+    choices: ["อุปกรณ์พกพาขนาดเล็ก","การขับเคลื่อน EV (transport electrification)","ระบบจัดเก็บพลังงานอุตสาหกรรม","อุปกรณ์การแพทย์"],
+    ans: 1,
+    explain: "NMC และอนุพันธ์นิยมใช้ใน EV เนื่องจาก energy density สูงและ discharge rate ดี"
+  },
+  {
+    q: "อุณหภูมิทำงานที่เหมาะสมของแบตเตอรี่ใน EV อยู่ในช่วงใด?",
+    choices: ["0-10°C","25-40°C","50-60°C","70-80°C"],
+    ans: 1,
+    explain: "อุณหภูมิแบตเตอรี่ควรอยู่ที่ 25-40°C ระบบ cooling จะเปิดเมื่อถึง 40°C และหยุดเมื่อลงถึง 25°C"
+  },
+  // ===== ส่วนที่ 7: Charging & Pre-charge =====
+  {
+    section: "ส่วนที่ 7: การชาร์จและวงจรป้องกัน",
+    q: "Pre-charging Circuit ใช้เพื่ออะไร?",
+    choices: ["เพิ่มอัตราการชาร์จแบตเตอรี่","ป้องกัน inrush current ที่สูงเมื่อต่อ capacitive load เข้าระบบ","ลดแรงดัน DC bus","ควบคุมอุณหภูมิแบตเตอรี่"],
+    ans: 1,
+    explain: "Pre-charge ลด inrush current ที่อาจสูงหลายพัน A เมื่อ capacitor ยังไม่ถูกชาร์จ ซึ่งอาจทำให้ contactor เสียหาย"
+  },
+  {
+    q: "ระยะเวลา Pre-charge ที่เพียงพอควรเป็นเท่าใดเมื่อเทียบกับค่า RC time constant?",
+    choices: ["Td ≥ τ","Td ≥ 2τ","Td ≥ 3τ","Td ≥ 5τ"],
+    ans: 2,
+    explain: "แนะนำให้ Td ≥ 3τ (3 time constants) เพื่อให้แน่ใจว่า capacitor ชาร์จครบ"
+  },
+  {
+    q: "Electric Arc เกิดขึ้นเมื่อใด?",
+    choices: ["แรงดันต่ำกว่าขีดจำกัดฉนวน","แรงดันเกินขีดจำกัดความแข็งแรงของฉนวนระหว่างขั้ว","กระแสต่ำมาก","อุณหภูมิต่ำกว่า 0°C"],
+    ans: 1,
+    explain: "Electric arc เกิดเมื่อแรงดันระหว่างสองจุดเกิน insulating strength ของตัวกลาง ทำให้เกิดการ ionize"
+  },
+  {
+    q: "ใน EV ที่ใช้แรงดัน 650 V DC total capacitance = 4589 µF ถ้า τ = 333.33 ms ค่า Rx = ?",
+    choices: ["50 Ω","72.64 Ω","100 Ω","133 Ω"],
+    ans: 1,
+    explain: "Rx = τ/Cx = 333.33 ms / 4589 µF = 72.64 Ω"
+  },
+  {
+    q: "Charging Mode 4 ตามมาตรฐาน IEC ใช้กับการชาร์จแบบใด?",
+    choices: ["AC Level 1","AC Level 2","DC Fast Charging","Wireless Charging"],
+    ans: 2,
+    explain: "Mode 4: DC charging สูงสุด 600 VDC, 400 A (fast charging)"
+  },
+  {
+    q: "IEC 61851 กำหนด Charging Mode กี่แบบ?",
+    choices: ["2 แบบ","3 แบบ","4 แบบ","5 แบบ"],
+    ans: 2,
+    explain: "IEC 61851 กำหนด 4 Charging Modes (Mode 1, 2, 3 และ 4)"
+  },
+  {
+    q: "Charging Mode 1 มีข้อจำกัดกระแสสูงสุดเท่าไร?",
+    choices: ["8 A","16 A","32 A","80 A"],
+    ans: 1,
+    explain: "Mode 1: max current 16 A, 250 VAC (1-phase) หรือ 480 VAC (3-phase)"
+  },
+  {
+    q: "Plug Type ใดใช้สำหรับ DC charging โดยตรง?",
+    choices: ["Type 1","Type 2","Type 3","Type 4"],
+    ans: 3,
+    explain: "Type 4 (CHAdeMO) ใช้สำหรับ DC charging และใช้ CAN bus protocol ในการสื่อสาร"
+  },
+  {
+    q: "CHAdeMO ย่อมาจากอะไร?",
+    choices: ["Charge for Motor","CHArge de MOve","Charging High Ampere Device for Motor","China High Ampere DC MOdule"],
+    ans: 1,
+    explain: "CHAdeMO ย่อมาจาก CHArge de MOve เป็นมาตรฐาน DC fast charging ของญี่ปุ่น"
+  },
+  {
+    q: "SAE J1772 เป็นมาตรฐานของประเทศใด?",
+    choices: ["ยุโรป","ญี่ปุ่น","อเมริกาเหนือ/ญี่ปุ่น","จีน"],
+    ans: 2,
+    explain: "SAE J1772 เป็นมาตรฐาน connector สำหรับ EV ในอเมริกาเหนือ กำหนด 2 charging levels"
+  },
+  {
+    q: "Combined Charging System (CCS) ต่างจาก J1772 อย่างไร?",
+    choices: ["ใช้ wireless charging","มีพิน DC เพิ่มเติมเพื่อรองรับ fast DC charging 200-450 V สูงสุด 90 kW","ใช้แรงดัน AC สูงกว่า","ใช้สำหรับรถบัสเท่านั้น"],
+    ans: 1,
+    explain: "CCS เพิ่มพินสำหรับ DC fast charging 200-450 VDC สูงสุด 90 kW บน J1772 connector"
+  },
+  {
+    q: "IEC 62196 Type 2 (Mennekes) มีพินกี่พิน?",
+    choices: ["5 พิน","7 พิน","9 พิน","11 พิน"],
+    ans: 1,
+    explain: "Type 2 มี 7 พิน: PP, CP, PE, L1, L2, L3, N รองรับ 1-phase และ 3-phase ได้ถึง 120 kW"
+  },
+  {
+    q: "Charger Controller มีโหมดการชาร์จกี่โหมด?",
+    choices: ["2 โหมด","3 โหมด","4 โหมด","5 โหมด"],
+    ans: 1,
+    explain: "Charger controller มี 3 โหมด: Constant Voltage (CV), Constant Current (CC) และ Mixed Mode"
+  },
+  // ===== ส่วนที่ 8: Cooling System =====
+  {
+    section: "ส่วนที่ 8: ระบบระบายความร้อน",
+    q: "ระบบระบายความร้อนแบบใดเหมาะกับมอเตอร์กำลังสูง?",
+    choices: ["Natural air ventilation","Forced air ventilation","Water/Liquid cooling","Two-phase cooling ทุกระบบเหมือนกัน"],
+    ans: 2,
+    explain: "Water/Liquid cooling ใช้กับมอเตอร์กำลังสูง, Forced air ใช้กับขนาดเล็ก/กลาง, Natural air ใช้กับขนาดเล็ก"
+  },
+  {
+    q: "IEC60034-6 กำหนดมาตรฐานเกี่ยวกับอะไร?",
+    choices: ["มาตรฐานแรงดันแบตเตอรี่","Classification of Cooling Methods (IC Code)","มาตรฐาน connector การชาร์จ","มาตรฐาน CAN Bus protocol"],
+    ans: 1,
+    explain: "IEC60034-6 กำหนด IC Code สำหรับการจำแนกประเภทวิธีระบายความร้อนของมอเตอร์"
+  },
+  {
+    q: "Electrical Insulation Class ที่แนะนำสำหรับ Traction Motor คือ?",
+    choices: ["Class A (105°C) หรือ B (130°C)","Class F (155°C) หรือ H (180°C)","Class C (> 220°C)","Class E (120°C)"],
+    ans: 1,
+    explain: "Traction motor ควรใช้ Class F (155°C) หรือ H (180°C) เนื่องจากทำงานที่อุณหภูมิสูง"
+  },
+  {
+    q: "สารทำความเย็น R-134a ใช้ใน Two-phase cooling เพราะอะไร?",
+    choices: ["ราคาถูก","ใช้ร่วมกับระบบ A/C ของรถได้","ไม่เป็นพิษต่อสิ่งแวดล้อม","ระบายความร้อนได้ดีที่สุด"],
+    ans: 1,
+    explain: "R-134a ใช้ใน two-phase cooling เพราะเป็นสารทำความเย็นเดียวกับที่ใช้ใน A/C ของรถ"
+  },
+  // ===== ส่วนที่ 9: CAN Bus & Communication Protocol =====
+  {
+    section: "ส่วนที่ 9: CAN Bus & Communication Protocol",
+    q: "CAN Bus ย่อมาจากอะไร?",
+    choices: ["Communication Area Network","Controller Area Network","Central Area Network","Computer Area Network"],
+    ans: 1,
+    explain: "CAN = Controller Area Network เป็นระบบสื่อสารที่ช่วยให้ ECU หลายตัวสื่อสารกันโดยไม่ต้องมีคอมพิวเตอร์กลาง"
+  },
+  {
+    q: "CAN Bus ใช้สายสัญญาณกี่เส้น?",
+    choices: ["1 เส้น","2 เส้น (twisted pair)","3 เส้น","4 เส้น"],
+    ans: 1,
+    explain: "CAN ใช้ 2 เส้น: CAN High (CANH, สีเหลือง) และ CAN Low (CANL, สีเขียว) เป็น twisted pair"
+  },
+  {
+    q: "ค่าความต้านทาน Termination ของ CAN Bus คือ?",
+    choices: ["50 Ω","75 Ω","100 Ω","120 Ω"],
+    ans: 3,
+    explain: "CAN Bus ใช้ termination resistor 120 Ω (nominal) ที่ปลายทั้งสองข้างของสาย"
+  },
+  {
+    q: "ECU ใน CAN Bus เรียกอีกอย่างว่าอะไร?",
+    choices: ["CAN Master","CAN Node","CAN Gateway","CAN Server"],
+    ans: 1,
+    explain: "ECU (Electronic Control Units) เรียกอีกอย่างว่า CAN nodes รถสมัยใหม่อาจมีมากกว่า 70 ECU"
+  },
+  {
+    q: "โครงสร้าง CAN Frame ประกอบด้วยอะไรบ้าง?",
+    choices: ["ID เท่านั้น","ID + Data bytes","ID + Data (สูงสุด 8 bytes) + CRC + ACK","ID + Data + IP address + CRC"],
+    ans: 2,
+    explain: "CAN Frame: ID (priority) + Data สูงสุด 8 bytes + CRC + ACK slot + overhead อื่นๆ"
+  },
+  {
+    q: "CAN Bus เป็นระบบสื่อสารแบบใด?",
+    choices: ["Point-to-point","Multi-master serial bus","Master-slave","Token Ring"],
+    ans: 1,
+    explain: "CAN เป็น multi-master serial bus ทุก node สามารถส่งข้อมูลได้โดยไม่ต้องรอ master"
+  },
+  {
+    q: "วิธีกรองข้อมูลใน CAN Bus ทำอย่างไร?",
+    choices: ["ใช้ IP address กรอง","ทุก node รับข้อมูลทั้งหมด แต่กรองด้วย Message ID","ใช้ physical address","ส่งตรงระหว่าง node ต่อ node"],
+    ans: 1,
+    explain: "ทุก node เห็นทุก message แต่จะรับเฉพาะ message ที่มี ID ตรงกับที่ register ไว้"
+  },
+  {
+    q: "SAE J1939 ใช้สำหรับอะไร?",
+    choices: ["การชาร์จ EV","การสื่อสาร ECU ในยานยนต์หนัก (Heavy-duty vehicles)","ระบบ infotainment","การเชื่อมต่อ V2G"],
+    ans: 1,
+    explain: "SAE J1939 กำหนดมาตรฐานการสื่อสารระหว่าง ECU ผ่าน CAN Bus ในยานยนต์หนัก"
+  },
+  {
+    q: "OBD2 คืออะไร?",
+    choices: ["ระบบควบคุมการขับขี่อัตโนมัติ","ระบบวินิจฉัยตัวเองของรถ ดึง DTC และข้อมูล real-time ผ่าน OBD2 connector","ระบบ GPS ในรถยนต์","โปรโตคอลการชาร์จแบตเตอรี่"],
+    ans: 1,
+    explain: "OBD2 คือ On Board Diagnostic ระบบวินิจฉัยมาตรฐานของรถ ดึง Diagnostic Trouble Codes (DTC) ได้"
+  },
+  {
+    q: "CANopen เดิมออกแบบมาสำหรับ?",
+    choices: ["ยานยนต์ไฟฟ้า","Motion-oriented machine control (stepper/servo motors)","Automotive diagnostics","Heavy-duty trucks"],
+    ans: 1,
+    explain: "CANopen ออกแบบสำหรับ motion control ใช้กันมากใน motor control และเครื่องจักรอุตสาหกรรม"
+  },
+  {
+    q: "Type 4 (CHAdeMO) ใช้โปรโตคอลสื่อสารใด?",
+    choices: ["UART","TCP/IP","CAN Bus","Modbus"],
+    ans: 2,
+    explain: "Type 4 (CHAdeMO) ใช้ CAN bus protocol ในการสื่อสารระหว่างรถและเครื่องชาร์จ"
+  },
+  // ===== ส่วนที่ 10: UART & Serial Communication =====
+  {
+    section: "ส่วนที่ 10: Digital Communication Protocol",
+    q: "UART ย่อมาจากอะไร?",
+    choices: ["Universal Asynchronous Receiver/Transmitter","Universal Automatic Radio Transmitter","Unified Asynchronous Relay Transmitter","Universal Analog Receiver Terminal"],
+    ans: 0,
+    explain: "UART = Universal Asynchronous Receiver/Transmitter กำหนดโปรโตคอลการรับส่งข้อมูลแบบ serial ระหว่าง 2 devices"
+  },
+  {
+    q: "ข้อดีหลักของ UART คืออะไร?",
+    choices: ["ส่งข้อมูลได้หลาย bit พร้อมกัน","ไม่ต้องใช้ clock signal ร่วมกัน (Asynchronous)","ส่งได้ระยะทางไกลมาก","รองรับหลาย device ได้พร้อมกัน"],
+    ans: 1,
+    explain: "ข้อดีหลักของ UART คือ asynchronous ไม่ต้องมี shared clock signal ระหว่าง transmitter และ receiver"
+  },
+  {
+    q: "Start bit ใน UART คืออะไร?",
+    choices: ["สัญญาณ High to High","สัญญาณเปลี่ยนจาก idle High ลงเป็น Low เพื่อบอกว่าจะส่งข้อมูล","สัญญาณสุดท้ายที่ส่ง","ไม่มีในมาตรฐาน UART ใหม่"],
+    ans: 1,
+    explain: "Start bit คือการเปลี่ยนจาก idle state (High) ลงเป็น Low เพื่อบอกว่าจะมีข้อมูลตามมา"
+  },
+  {
+    q: "Baud Rate คืออะไร?",
+    choices: ["จำนวน bits ต่อ packet","จำนวน signal elements/changes ต่อวินาที","ความถี่ clock","จำนวน devices ในเครือข่าย"],
+    ans: 1,
+    explain: "Baud rate = จำนวน signal elements (changes) ต่อวินาที ผ่านตัวกลางการส่งข้อมูล"
+  },
+  {
+    q: "Synchronous Transmission ต่างจาก Asynchronous อย่างไร?",
+    choices: ["Synchronous ไม่มี clock signal","Synchronous ใช้ clock signal ซิงค์ทั้งฝั่งส่งและรับ, Async ใช้ start/stop bits","Async เร็วกว่าเสมอ","Synchronous ส่งได้เฉพาะ 1 bit ต่อครั้ง"],
+    ans: 1,
+    explain: "Synchronous ใช้ clock signal ซิงค์ความเร็ว; Asynchronous ใช้ start/stop bits แทน"
+  },
+  {
+    q: "Parallel Communication ต่างจาก Serial อย่างไร?",
+    choices: ["Parallel ส่งทีละ 1 bit, Serial ส่งหลาย bit พร้อมกัน","Parallel ส่งหลาย bit พร้อมกัน, Serial ส่งทีละ 1 bit","ทั้งสองเหมือนกัน","Parallel ใช้สายน้อยกว่า Serial"],
+    ans: 1,
+    explain: "Parallel ส่งหลาย bit พร้อมกันผ่านหลายสาย, Serial ส่งทีละ 1 bit ผ่านสายเดียว"
+  },
+  {
+    q: "ModBus Protocol ใช้ระบุ slave device ด้วยอะไร?",
+    choices: ["MAC Address","Physical IP Address","Device Name","Broadcast ID"],
+    ans: 1,
+    explain: "ModBus/TCP-IP ใช้ IP Address ระบุ slave device ในการส่งข้อมูลผ่านเครือข่าย master-slave"
+  },
+  {
+    q: "Vehicle to Grid (V2G) Communication ประกอบด้วย link กี่ประเภท?",
+    choices: ["1 link","2 links (PCF + PLC)","3 links","4 links"],
+    ans: 1,
+    explain: "V2G มี 2 link: Pilot Control Function (PCF) และ High-level Power Line Communication (PLC)"
+  },
+  // ===== ส่วนที่ 11: VCU & EV System Integration =====
+  {
+    section: "ส่วนที่ 11: VCU & EV System Integration",
+    q: "VCU (Vehicle Control Unit) ทำหน้าที่หลักอะไร?",
+    choices: ["ชาร์จแบตเตอรี่โดยตรง","ควบคุมการทำงานโดยรวมของระบบ EV รับส่งสัญญาณผ่าน CAN Bus","ขับเคลื่อนมอเตอร์โดยตรง","ตรวจวัดอุณหภูมิเท่านั้น"],
+    ans: 1,
+    explain: "VCU ควบคุมการทำงานโดยรวม สั่งงานระบบต่างๆ เช่น BMS, inverter, charger ผ่าน CAN Bus"
+  },
+  {
+    q: "NEURO 200 Vehicle Controller ในตัวอย่างรถโดยสารไฟฟ้ามี CAN channel กี่ช่อง?",
+    choices: ["1 channel","2 channels","3 channels","5 channels"],
+    ans: 2,
+    explain: "NEURO 200 มี 3 CAN RX channels และ 3 CAN TX channels ในการสื่อสารกับ devices ต่างๆ"
+  },
+  {
+    q: "สัญญาณใดเป็น Digital Input ของ VCU ในระบบรถโดยสารไฟฟ้า?",
+    choices: ["อุณหภูมิ/thermometer","ความดันอากาศ","Brake pedal, Start signal, Park brake","ความเร็วรอบมอเตอร์"],
+    ans: 2,
+    explain: "Brake pedal, Start signal, Charge signal, ON signal, Park brake, relay status เป็น Digital Inputs"
+  },
+  {
+    q: "Analog Input ของ VCU ในระบบรถโดยสารไฟฟ้าได้แก่?",
+    choices: ["Brake pedal signal","Accelerator, Air pressure sensor, Thermometer","ON/OFF signal","Charge/Discharge signal"],
+    ans: 1,
+    explain: "Analog Inputs: Accelerator pedal position, Air pressure sensor, Thermometer (อุณหภูมิ)"
+  },
+  {
+    q: "โหมดการขับเคลื่อนใดที่ logic ของ VCU ต้องตรวจสอบก่อนเสมอ?",
+    choices: ["Gear D เท่านั้น","Start และ Gear N เพื่อยืนยันว่าพร้อมทำงาน","Charge mode","Braking mode"],
+    ans: 1,
+    explain: "ลำดับการทำงานต้องตรวจ Start signal และ Gear N ก่อนจึงจะเริ่มลำดับ operation อื่นๆ ได้"
+  },
+  {
+    q: "ISO/IEC 15118 กำหนดการสื่อสารระหว่างอะไรกับอะไร?",
+    choices: ["ECU กับ BMS","EVCC (Electric Vehicle Communication Controller) กับ SECC (Supply Equipment Communication Controller)","VCU กับ TCU","CAN node ต่างๆ ใน network"],
+    ans: 1,
+    explain: "ISO/IEC 15118 กำหนด message ระหว่าง EVCC (ในรถ) กับ SECC (ในอุปกรณ์ชาร์จ) ผ่าน PLC"
+  },
+  // ===== ส่วนที่ 12: Hybrid EV & Powertrain =====
+  {
+    section: "ส่วนที่ 12: Hybrid EV & Powertrain",
+    q: "Series Hybrid Drive Train ต่างจาก Parallel อย่างไร?",
+    choices: ["Series ใช้ ICE และ motor ขับล้อร่วมกัน","Series: ICE ผลิตไฟฟ้าเท่านั้น, motor ขับล้อ; Parallel: ทั้ง ICE และ motor ขับล้อได้","Series ไม่มี generator","Parallel ไม่มี ICE"],
+    ans: 1,
+    explain: "Series: ICE → Generator → Motor → Wheels (ICE ไม่ต่อตรงกับล้อ); Parallel: ICE และ Motor ต่อกับล้อทั้งคู่"
+  },
+  {
+    q: "ระบบขับเคลื่อนสมัยใหม่ของ EV ประกอบด้วยระบบย่อยหลักกี่ระบบ?",
+    choices: ["2 ระบบ","3 ระบบ (Electric motor drive, Energy source, Auxiliary)","4 ระบบ","5 ระบบ"],
+    ans: 1,
+    explain: "ระบบขับเคลื่อน EV มี 3 ระบบหลัก: Electric motor drive, Electrical energy source, และ Auxiliary system"
+  },
+  {
+    q: "Chopper Class A ใช้ใน EV สำหรับ operation แบบใด?",
+    choices: ["Regenerative braking เท่านั้น","Forward motoring เท่านั้น (1 quadrant)","ทั้ง motoring และ braking (2 quadrant)","ทั้ง 4 quadrant"],
+    ans: 1,
+    explain: "Class A Chopper: 1 quadrant operation (forward motoring เท่านั้น)"
+  },
+  {
+    q: "Four-quadrant operation ทำได้โดยใช้อุปกรณ์ใด?",
+    choices: ["Single Class A Chopper","Class B Chopper","Class C Chopper สองชุดรวมกัน","Transformer"],
+    ans: 2,
+    explain: "4-quadrant operation ทำได้โดยนำ Class C Two-Quadrant Chopper สองชุดมารวมกัน"
+  },
+  // ===== ส่วนที่ 13: ตัวเลขสำคัญ/สูตรคำนวณ =====
+  {
+    section: "ส่วนที่ 13: ตัวเลขสำคัญและสูตรคำนวณ",
+    q: "ความหนาแน่นของอากาศ (ρ) ที่ใช้ในการคำนวณ Aerodynamic drag มาตรฐานคือ?",
+    choices: ["1.000 kg/m³","1.293 kg/m³","1.500 kg/m³","1.800 kg/m³"],
+    ans: 1,
+    explain: "ρ = 1.293 kg/m³ ที่อุณหภูมิมาตรฐาน"
+  },
+  {
+    q: "สำหรับ DC motor พิกัดกำลัง (λ) คือเท่าไร?",
+    choices: ["λ ≥ 1.0","λ ≥ 2.0 (โดยค่า default)","λ ≥ 3.0","λ ≥ 4.0"],
+    ans: 1,
+    explain: "DC motor: λ = Ppeak/Prated ≥ 2.0 (default), Induction motor: 1.65-3, Synchronous: 2-2.25"
+  },
+  {
+    q: "สำหรับ Induction Motor ค่า λ ที่ยอมรับได้คือ?",
+    choices: ["1.0 – 1.5","1.65 – 3.0","3.0 – 4.0","4.0 – 5.0"],
+    ans: 1,
+    explain: "Induction Motor: λ = 1.65-3 ซึ่งต่ำกว่า DC motor (λ = 2)"
+  },
+  {
+    q: "ถ้ารถบัส (16 ton) วิ่งความเร็วสูงสุด 100 km/h ใช้ Rule of Thumb คำนวณ Peak Power ได้ประมาณ?",
+    choices: ["70 kW","150 kW","225.6 kW","312 kW"],
+    ans: 2,
+    explain: "Wp = 225.6 × Vmax^1.5 = 225.6 × 100^1.5 = 225.6 kW สำหรับรถโดยสาร 16 ton"
+  },
+  {
+    q: "ค่า frr สำหรับรถบนถนนดิน (unpaved road) ที่ระบุในตัวอย่างคือ?",
+    choices: ["0.01","0.013","0.02","0.05"],
+    ans: 1,
+    explain: "frr = 0.013 สำหรับ unpaved road ตามที่ระบุใน Example 1.2"
+  },
+  {
+    q: "ดัดแปลงรถเก๋งให้วิ่ง 300 km/full charge ต้องการ Battery Capacity ประมาณเท่าไร?",
+    choices: ["20 kWh","40 kWh","60 kWh","100 kWh"],
+    ans: 2,
+    explain: "0.2 kWh/km × 300 km = 60 kWh (อาจเลือก 75 kWh เพื่อ design margin)"
+  },
+  {
+    q: "Li-ion Battery มี Cycle durability ประมาณเท่าไร?",
+    choices: ["100-200 รอบ","400-1,200 รอบ","2,000-5,000 รอบ","ไม่มีขีดจำกัด"],
+    ans: 1,
+    explain: "Li-ion มี cycle durability ประมาณ 400-1,200 รอบ"
+  },
+  {
+    q: "DC Fast Charger 60 kW สามารถชาร์จแบตเตอรี่ Pack 355 V, 169 Ah ได้ภายใน?",
+    choices: ["30 นาที","1 ชั่วโมง (minimum)","2 ชั่วโมง","3 ชั่วโมง"],
+    ans: 1,
+    explain: "60 kW charger ชาร์จ Pack 59.995 kWh ใช้เวลา ≈ 1 ชั่วโมง (minimum)"
+  },
+  {
+    q: "ค่า Specific Energy ของ Li-ion Battery คือ?",
+    choices: ["50-80 Wh/kg","100-265 Wh/kg","300-500 Wh/kg","500-800 Wh/kg"],
+    ans: 1,
+    explain: "Specific energy ของ Li-ion: 100-265 Wh/kg (0.360-0.954 MJ/kg)"
+  },
+  // ===== ชุดพิเศษ: ข้อสอบคำนวณ =====
+  {
+    section: "ส่วนพิเศษ: โจทย์คำนวณ",
+    q: "Buck Converter: แบตเตอรี่ 100 V ต้องการเอาต์พุต 80 V Duty Cycle (D) = ?",
+    choices: ["0.50","0.70","0.80","0.90"],
+    ans: 2,
+    explain: "V2 = D × V1 → D = V2/V1 = 80/100 = 0.80"
+  },
+  {
+    q: "รถมวล 1450 kg วิ่งขึ้นเนิน 2° บนถนนดิน (frr=0.013) Rolling Resistance ≈ ?",
+    choices: ["123 N","185 N","1848 N","18480 N"],
+    ans: 2,
+    explain: "Frr = 0.013 × 1450 × 9.81 × cos2° ≈ 184.8 N (ค่าในตัวอย่างคือ 1848.06 N ซึ่งใช้ frr=0.13 ผิด → จริงๆ 184.8 N)"
+  },
+  {
+    q: "รถ 2000 kg ขึ้นเนิน slope 1:20 Grading Force = ?",
+    choices: ["490.5 N","981 N","1962 N","4905 N"],
+    ans: 1,
+    explain: "Frg = Mg × H/L = 2000 × 9.81 × (1/20) = 981 N"
+  },
+  {
+    q: "ออกแบบ Battery Pack 355 V, 60 kWh ใช้เซลล์ 94 Ah, 3.68 V ต้องใช้ strings กี่ string?",
+    choices: ["1 string","2 strings","3 strings","4 strings"],
+    ans: 1,
+    explain: "ต้องการ 60 kWh/355 V = 169 Ah; nP = 169/94 = 1.8 → เลือก 2 strings"
+  },
+  {
+    q: "DC Series Motor หมุน 600 rpm, KEΦ = 1.15 ค่า Back EMF (Eb) = ?",
+    choices: ["48.1 V","60.2 V","72.22 V","84.3 V"],
+    ans: 2,
+    explain: "Eb = KEΦ × ω = 1.15 × (600 × 2π/60) = 1.15 × 62.83 = 72.22 V"
+  },
+  {
+    q: "ถ้า τ = RC time constant = 333 ms และ Cx = 4589 µF ค่า Rx = ?",
+    choices: ["50 Ω","63 Ω","72.6 Ω","100 Ω"],
+    ans: 2,
+    explain: "Rx = τ/Cx = 0.333/0.004589 = 72.6 Ω"
+  },
+  {
+    q: "ชาร์จแบตเตอรี่ 100 Ah ด้วยกระแส 50 A จะใช้เวลาอย่างน้อย?",
+    choices: ["30 นาที","1 ชั่วโมง","2 ชั่วโมง","5 ชั่วโมง"],
+    ans: 2,
+    explain: "50 A = 0.5C (ชาร์จ 50/100 = 0.5 C-rate) → เวลา = 1/0.5 = 2 ชั่วโมง"
+  },
+  // ===== ส่วน 14: รวมทุกหัวข้อ (ข้อยาก) =====
+  {
+    section: "ส่วนที่ 14: คำถามบูรณาการ",
+    q: "ระบบ EV Integration Engineer ต้องรู้เรื่องใดบ้างตามที่เอกสารระบุ?",
+    choices: ["รู้เฉพาะแบตเตอรี่","รู้เฉพาะมอเตอร์","Traction Battery, Traction Motor & Controller, Vehicle Interface via CAN bus","CAN Bus เท่านั้น"],
+    ans: 2,
+    explain: "SI Engineer ต้องรู้ครบ 3 ด้าน: Traction Battery, Traction Motor and its Controller, Vehicle Interface via CAN bus"
+  },
+  {
+    q: "ข้อใดถูกต้องเกี่ยวกับ CAN Bus ID?",
+    choices: ["ID ระบุ destination address","ID แสดง priority ของ message (ID ต่ำ = priority สูง)","ID ระบุ source address","ID คือ sequence number"],
+    ans: 1,
+    explain: "CAN ID แสดง priority ของ message; ID ต่ำกว่า = priority สูงกว่า (ชนะใน arbitration)"
+  },
+  {
+    q: "ทำไมถึงต้องมี Blocking Diode ในวงจร Dynamic Braking?",
+    choices: ["เพิ่มกระแสเบรก","ป้องกัน regenerative current ไหลกลับเข้าแบตเตอรี่","เพิ่มแรงดันเบรก","ลดความร้อน"],
+    ans: 1,
+    explain: "Blocking diode ป้องกัน braking current (จาก back EMF) ไหลย้อนกลับเข้าแบตเตอรี่"
+  },
+  {
+    q: "UART สามารถสื่อสารแบบใดได้บ้าง?",
+    choices: ["Simplex เท่านั้น","Half-duplex เท่านั้น","Simplex, Half-duplex, Full-duplex","Full-duplex เท่านั้น"],
+    ans: 2,
+    explain: "UART รองรับทั้ง simplex (ทางเดียว), half-duplex (สลับกัน), และ full-duplex (พร้อมกัน)"
+  },
+  {
+    q: "ข้อใดอธิบาย Traction Battery ได้ถูกต้อง?",
+    choices: ["ต้องเป็น primary battery เท่านั้น","ต้องเป็น secondary rechargeable เท่านั้น","เป็นได้ทั้ง primary หรือ secondary rechargeable สำหรับ BEV","ต้องเป็น Li-ion เท่านั้น"],
+    ans: 2,
+    explain: "Traction Battery อาจเป็น primary battery หรือ secondary rechargeable battery สำหรับการขับเคลื่อน BEV"
+  },
+  {
+    q: "PMSM มีข้อจำกัดด้านใด?",
+    choices: ["ไม่สามารถ regenerative brake ได้","จำกัดขนาดเนื่องจากแม่เหล็กถาวร","ควบคุม torque ยากมาก","ประสิทธิภาพต่ำ"],
+    ans: 1,
+    explain: "PMSM มีข้อจำกัดด้านขนาด (ทำขนาดใหญ่มากไม่ได้) เนื่องจากข้อจำกัดของแม่เหล็กถาวร"
+  },
+  {
+    q: "GB/T 20234 เป็นมาตรฐานของประเทศใด?",
+    choices: ["เยอรมนี","ญี่ปุ่น","จีน","อเมริกา"],
+    ans: 2,
+    explain: "GB/T เป็นมาตรฐานจีน (T มาจาก 推荐 = recommended), รองรับ AC 690 V / DC 1000 V"
+  },
+  {
+    q: "Connection Case C ใน IEC 62196 คืออะไร?",
+    choices: ["สายชาร์จติดอยู่กับรถถาวร","สายชาร์จแบบถอดได้","สายชาร์จติดอยู่กับอุปกรณ์ชาร์จถาวร","ไม่มี cable ใช้การชาร์จแบบ wireless"],
+    ans: 2,
+    explain: "Case C: Cable & plug ติดถาวรกับ supply equipment (เครื่องชาร์จ) เป็น case เดียวที่อนุญาตสำหรับ Mode 4"
+  },
+  {
+    q: "PCF (Pilot Control Function) ใน V2G ทำงานตามมาตรฐานใด?",
+    choices: ["IEC 61851-1","ISO/IEC 15118","SAE J1772","IEC 62196"],
+    ans: 0,
+    explain: "PCF และ proximity detection ระบุใน IEC 61851-1 ส่วน high-level PLC ระบุใน ISO/IEC 15118"
+  },
+  {
+    q: "ข้อใดคือข้อเสียของ Battery-Electric Drive System?",
+    choices: ["ทำความสะอาดยาก","แบตเตอรี่ต้องชาร์จบ่อย ช่วงความเร็วจำกัด ต้นทุนแบตเตอรี่สูง","บำรุงรักษาสูงกว่า ICE","มีเสียงดังมาก"],
+    ans: 1,
+    explain: "ข้อเสีย: แบตเตอรี่ความจุน้อย (ชาร์จบ่อย), ช่วงความเร็วจำกัด, ต้นทุน Traction Battery สูง"
+  }
+];
+
+// ===== State =====
+let answered = {}; // index -> chosen
+let submitted = false;
+
+function buildQuiz() {
+  const area = document.getElementById('quiz-area');
+  area.innerHTML = '';
+  let lastSection = '';
+  QUESTIONS.forEach((q, i) => {
+    if (q.section && q.section !== lastSection) {
+      lastSection = q.section;
+      const sec = document.createElement('div');
+      sec.className = 'section-title';
+      sec.textContent = q.section;
+      area.appendChild(sec);
+    }
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q${i}`;
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Q${i+1}</span>
+        <div class="q-text">${q.q}</div>
+      </div>
+      <div class="choices" id="choices${i}"></div>
+      <div class="q-explain" id="explain${i}">💡 ${q.explain}</div>
+    `;
+    area.appendChild(card);
+    const choicesEl = card.querySelector(`#choices${i}`);
+    q.choices.forEach((c, ci) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span class="choice-label">${String.fromCharCode(65+ci)}.</span> ${c}`;
+      btn.onclick = () => selectAnswer(i, ci);
+      choicesEl.appendChild(btn);
+    });
+  });
+  updateProgress();
+}
+
+function selectAnswer(qi, ci) {
+  if (submitted) return;
+  answered[qi] = ci;
+  // Highlight selected
+  const choicesEl = document.getElementById(`choices${qi}`);
+  [...choicesEl.querySelectorAll('.choice-btn')].forEach((btn, idx) => {
+    btn.classList.remove('correct','wrong');
+    btn.style.opacity = '1';
+    if (idx === ci) {
+      btn.style.borderColor = 'var(--accent)';
+      btn.style.background = 'rgba(0,212,255,0.1)';
+    } else {
+      btn.style.borderColor = '';
+      btn.style.background = '';
+    }
+  });
+  updateProgress();
+  updateLiveScore();
+}
+
+function updateProgress() {
+  const pct = (Object.keys(answered).length / QUESTIONS.length) * 100;
+  document.getElementById('prog-bar').style.width = pct + '%';
+}
+
+function updateLiveScore() {
+  const answered_count = Object.keys(answered).length;
+  document.getElementById('live-score').textContent = `${answered_count} / ${QUESTIONS.length} ตอบแล้ว`;
+}
+
+function submitAll() {
+  if (submitted) return;
+  submitted = true;
+  let correct = 0;
+  QUESTIONS.forEach((q, i) => {
+    const choicesEl = document.getElementById(`choices${i}`);
+    const btns = [...choicesEl.querySelectorAll('.choice-btn')];
+    btns.forEach(btn => { btn.disabled = true; btn.style.borderColor = ''; btn.style.background = ''; });
+    const chosen = answered[i];
+    // Mark correct
+    btns[q.ans].classList.add('correct');
+    if (chosen !== undefined && chosen !== q.ans) {
+      btns[chosen].classList.add('wrong');
+    }
+    if (chosen === q.ans) correct++;
+    // Show explanation
+    document.getElementById(`explain${i}`).classList.add('show');
+  });
+  // Show result
+  const total = QUESTIONS.length;
+  const pct = Math.round((correct / total) * 100);
+  let grade = '', color = '';
+  if (pct >= 80) { grade = '🏆 ยอดเยี่ยม!'; color = 'var(--green)'; }
+  else if (pct >= 70) { grade = '✅ ผ่านดี'; color = '#86efac'; }
+  else if (pct >= 60) { grade = '⚠️ พอใช้'; color = '#fbbf24'; }
+  else { grade = '❌ ต้องทบทวนเพิ่ม'; color = 'var(--red)'; }
+
+  const panel = document.getElementById('result-panel');
+  panel.innerHTML = `
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;letter-spacing:2px;font-family:'Space Mono',monospace;">ผลการทดสอบ</div>
+    <div class="result-score" style="color:${color}">${correct}<span style="font-size:32px;color:var(--muted)">/${total}</span></div>
+    <div class="result-grade" style="color:${color}">${grade}</div>
+    <div class="result-sub">คะแนน ${pct}%</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-n stat-green">${correct}</div><div class="stat-label">ถูก</div></div>
+      <div class="stat-box"><div class="stat-n stat-red">${total - correct}</div><div class="stat-label">ผิด</div></div>
+      <div class="stat-box"><div class="stat-n" style="color:var(--muted)">${total - Object.keys(answered).length}</div><div class="stat-label">ไม่ตอบ</div></div>
+    </div>
+    <button class="reset-btn" onclick="resetQuiz()">🔄 ทำข้อสอบใหม่</button>
+  `;
+  panel.classList.add('show');
+  panel.scrollIntoView({behavior:'smooth'});
+  document.getElementById('live-score').textContent = `${correct} / ${total} ถูก`;
+  document.getElementById('prog-bar').style.width = '100%';
+}
+
+function resetQuiz() {
+  answered = {};
+  submitted = false;
+  document.getElementById('result-panel').classList.remove('show');
+  buildQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('live-score').textContent = '0 / 0';
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
